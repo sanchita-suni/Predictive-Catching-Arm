@@ -1,0 +1,108 @@
+================================================================
+ PREDICTIVE CATCHING ARM — full verification run
+ 2026-11-04 20:15:30
+ MATLAB 26.2.0.3433840 (R2026b) Update 1
+ Folder: C:\Users\Sanchita Sunil\Documents\Sem 5\Robotics\catching_arm_matlab
+================================================================
+
+--- STAGE 0: code analysis ---
+  OK    ball_dynamics.m  (0 style note(s))
+  OK    catching_arm_gui.m  (0 style note(s))
+  OK    dh_transform.m  (0 style note(s))
+  OK    evaluate_catch_rate.m  (1 style note(s))
+  OK    forward_kinematics_dh.m  (0 style note(s))
+  OK    generate_ball_trajectory.m  (0 style note(s))
+  OK    main_catching_sim.m  (1 style note(s))
+  OK    monte_carlo_accuracy.m  (0 style note(s))
+  OK    plan_joint_motion.m  (0 style note(s))
+  OK    predict_intercept.m  (0 style note(s))
+  OK    quintic_eval.m  (0 style note(s))
+  OK    run_catch_simulation.m  (2 style note(s))
+  OK    true_plane_crossing.m  (0 style note(s))
+  OK    ur5e_dh_parameters.m  (0 style note(s))
+  OK    ur5e_joint_limits.m  (0 style note(s))
+  OK    ur5e_workspace.m  (0 style note(s))
+
+Stage 0 result: 0 hard problem(s) found.
+
+--- STAGE 1: monte_carlo_accuracy ---
+
+=== Monte Carlo prediction accuracy (3000 trials per condition) ===
+Throw: p0 = [3.0 0.4 1.4] m, v0 = [-2.50 -0.25 4.30] m/s
+Noise sigma = 6 mm/axis | initial samples = 5 | correction at 80% of flight
+Catch radius used for the "within radius" column: 130 mm
+
+--- No drag (dragK = 0.0000 1/m) ---
+True crossing: t = 1.040 s at [0.400, 0.140, 0.567] m
+                           median        p90  within radius
+First look (5 samples)     203 mm     422 mm         27.0 %
+After correction           5.0 mm    10.3 mm        100.0 %
+
+--- With air drag (dragK = 0.0194 1/m) ---
+True crossing: t = 1.078 s at [0.400, 0.140, 0.303] m
+                           median        p90  within radius
+First look (5 samples)     270 mm     530 mm         18.5 %
+After correction          47.8 mm    58.0 mm        100.0 %
+
+Systematic shift in the true catch point caused by drag: 264 mm
+Note the asymmetry: the correction takes the no-drag case to a few mm, but with
+drag it plateaus an order of magnitude higher. That residual is MODEL ERROR, not
+noise — more samples cannot remove it, because the estimator is fitting the wrong
+equation. It stays inside the catch radius only because the correction re-fits
+close to the catch, where the un-modelled drag has had less distance to act.
+
+  (figure saved: fig_prediction_accuracy.png)
+STAGE 1 PASSED
+
+--- STAGE 2: evaluate_catch_rate ---
+Loading UR5e model...
+
+=== End-to-end catch rate (60 randomised throws per condition) ===
+Catch radius 130 mm | noise sigma 6 mm | 5 initial samples
+
+No drag, no corr.    catch rate   1.7 %  | median aim err  194.4 mm | misses: unreachable 13, IK 0, timing 37, aim 9
+No drag, corrected   catch rate   0.0 %  | median aim err    5.2 mm | misses: unreachable 22, IK 0, timing 38, aim 0
+Drag, no corr.       catch rate   5.0 %  | median aim err  228.2 mm | misses: unreachable 16, IK 0, timing 37, aim 4
+Drag, corrected      catch rate   0.0 %  | median aim err   49.9 mm | misses: unreachable 18, IK 0, timing 42, aim 0
+
+Failure codes: 1 = catch point outside reachable workspace; 2 = IK did not
+converge; 3 = move could not finish inside the time budget under joint limits;
+4 = arm arrived on time but aimed further than the catch radius from the ball.
+Codes 1-3 are motion-planning failures; code 4 is a prediction failure.
+
+  (figure saved: fig_catch_rate.png)
+STAGE 2 PASSED
+
+--- STAGE 3: full pipeline animation ---
+
+  >>> drag OFF (dragK = 0.0000) <<<
+    Parameters used: playbackSpeed=8.00, p0=[3.00 0.40 1.40], v0=[-2.50 -0.25 4.30]
+      catchPlaneX=0.40, noiseStd=0.006, catchRadius=0.13, nObs=5, dragK=0.0000
+    DH-chain vs toolbox FK difference at start pose: 0.0 mm
+    Distance from shoulder to predicted catch point: 0.537 m (reach limit: 0.850 m)
+    Initial plan (from 5 samples): catch at 1.075s, [0.400 0.300 0.359] m
+    IK exit flag: 1 (success)
+    Jacobian at catch pose: manipulability 0.0678, condition number 7.1
+    Window available: 0.995s | min time needed: 1.276s | feasible: 0
+    Correction check at t=0.880s: shift = 265.0 mm, applied = 1
+    IK exit flag (segment 2): 1 (success)
+    Window available: 0.159s | min time needed: 0.464s | feasible: 0
+    True catch-plane crossing: 1.040s, [0.400 0.140 0.567] m
+    Final prediction error: 5.5 mm
+    Using PreservePlot=true animation (per-body transforms unavailable on this MATLAB version); only the robot redraws each frame, the rest of the scene is untouched.
+    RESULT: MISS — closest approach 150.1 mm
+  (figure saved: fig_run_drag0.png)
+  STAGE 3 (drag OFF) PASSED
+
+  >>> drag ON (dragK = 0.0194) <<<
+
+  *** STAGE 3 (drag ON) FAILED ***
+  identifier: MATLAB:hg:axes:BadAxesHandle
+  message   : Invalid axes handle
+    at run_catch_simulation (line 279)
+    at run_all (line 103)
+
+
+================================================================
+ RUN COMPLETE — log written to run_all_log.txt
+================================================================
