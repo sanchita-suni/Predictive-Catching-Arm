@@ -58,7 +58,7 @@ function model = fit_drag_model(tObs, posObs, g, opts)
     % roughly round, and z0 = 10 makes fminsearch's default 5% initial
     % simplex a half-standard-deviation step in every direction.
     init = [p0, v0, k0];
-    L  = whitening(init, tObs, g, k0, sigmaK, sigmaObs);
+    L  = whitening(init, tObs, g, sigmaK, sigmaObs);
     z0 = 10 * ones(1, 7);
     unpack = @(z) init + (L * (z - z0)')';
 
@@ -80,7 +80,7 @@ function model = fit_drag_model(tObs, posObs, g, opts)
 end
 
 % ------------------------------------------------------------------------
-function L = whitening(theta, tObs, g, k0, sigmaK, sigmaObs)
+function L = whitening(theta, tObs, g, sigmaK, sigmaObs)
 % Lower-triangular L with L*L' = inv(J'J/sigma^2 + prior), from a
 % finite-difference Jacobian of the predicted samples at theta.
     h = [1e-4 1e-4 1e-4, 1e-4 1e-4 1e-4, 1e-4];

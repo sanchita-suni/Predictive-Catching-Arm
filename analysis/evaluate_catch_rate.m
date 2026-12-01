@@ -300,22 +300,24 @@ function plot_catch_rate(results, conditions)
     % --- Right: stacked failure breakdown, original | new per condition --
     subplot(1, 2, 2);
     breakdown = zeros(2 * nC, 5);
-    labels = cell(1, 2 * nC);
-    shortNames = {'No drag', 'No drag+corr', 'Drag', 'Drag+corr'};
+    labels = repmat({'orig', 'new'}, 1, nC);
     for c = 1:nC
         breakdown(2*c - 1, :) = mo.cond(c).fails;
         breakdown(2*c, :)     = mn.cond(c).fails;
-        labels{2*c - 1} = [shortNames{c} ' (orig)'];
-        labels{2*c}     = [shortNames{c} ' (new)'];
     end
     breakdown = 100 * breakdown ./ sum(breakdown, 2);
     xpos = reshape([(1:nC) * 3 - 2; (1:nC) * 3 - 1], 1, []);
     bh = bar(xpos, breakdown, 'stacked', 'BarWidth', 0.9);
     cols = [0.15 0.45 0.30; 0.45 0.45 0.70; 0.60 0.60 0.60; 0.85 0.60 0.20; 0.80 0.30 0.25];
     for i = 1:numel(bh), bh(i).FaceColor = cols(i, :); end
-    set(gca, 'XTick', xpos, 'XTickLabel', labels, 'XTickLabelRotation', 45);
+    set(gca, 'XTick', xpos, 'XTickLabel', labels, 'XTickLabelRotation', 0);
     ylabel('Share of trials (%)');
     ylim([0 100]);
+    xlim([0 3 * nC]);
+    for c = 1:nC            % condition names under each original/new pair
+        text(3*c - 1.5, -9, conditions(c).name, 'HorizontalAlignment', 'center', ...
+             'VerticalAlignment', 'top', 'FontSize', 8.5);
+    end
     title('Why the misses happened');
     legend({'Caught', 'Unreachable', 'IK failed', 'Too slow', 'Aim error'}, ...
            'Location', 'eastoutside');

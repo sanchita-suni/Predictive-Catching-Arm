@@ -73,11 +73,16 @@ function catching_arm_gui()
         v0Fields(k) = uicontrol(panel, 'Style', 'edit', 'Position', [xLabel+60 v0Y(k)-2 80 24], 'String', num2str(v0Defaults(k)));
     end
 
-    % --- Other parameters (y: 274 down to 170) ---
+    % --- Method and other parameters (y: 274 down to 142) ---
+    % 'With fixes' = time-optimal intercept, state-continuous replanning and
+    % drag-aware fit; 'Original' = fixed catch plane, rest-to-rest
+    % replanning, drag-free fit (see catch_settings.m).
     uicontrol(panel, 'Style', 'text', 'Position', [xLabel 274 labelW 20], ...
-              'String', 'Other parameters:', 'FontWeight', 'bold', 'HorizontalAlignment', 'left');
+              'String', 'Method:', 'FontWeight', 'bold', 'HorizontalAlignment', 'left');
+    methodPopup = uicontrol(panel, 'Style', 'popupmenu', 'Position', [xField 274 150 24], ...
+              'String', {'With fixes (new)', 'Original (baseline)'}, 'Value', 1);
 
-    uicontrol(panel, 'Style', 'text', 'Position', [xLabel 248 labelW 20], 'String', 'Catch plane X (m)', 'HorizontalAlignment', 'left');
+    uicontrol(panel, 'Style', 'text', 'Position', [xLabel 248 labelW 20], 'String', 'Catch plane X (original only)', 'HorizontalAlignment', 'left');
     catchPlaneField = uicontrol(panel, 'Style', 'edit', 'Position', [xField 246 100 24], 'String', '0.4');
 
     uicontrol(panel, 'Style', 'text', 'Position', [xLabel 222 labelW 20], 'String', 'Observation noise std (m)', 'HorizontalAlignment', 'left');
@@ -89,9 +94,9 @@ function catching_arm_gui()
     uicontrol(panel, 'Style', 'text', 'Position', [xLabel 170 labelW 20], 'String', '# observed samples', 'HorizontalAlignment', 'left');
     nObsField = uicontrol(panel, 'Style', 'edit', 'Position', [xField 168 100 24], 'String', '5');
 
-    % Air drag on the ball. The predictor always assumes drag-free flight,
-    % so a non-zero value here makes the simulated physics differ from the
-    % model — 0 = drag-free, 0.0194 = tennis-ball-sized sphere.
+    % Air drag on the ball. The original method's predictor assumes
+    % drag-free flight; the new one also fits the drag coefficient.
+    % 0 = drag-free, 0.0194 = tennis-ball-sized sphere.
     uicontrol(panel, 'Style', 'text', 'Position', [xLabel 144 labelW 20], 'String', 'Air drag k (1/m, 0 = none)', 'HorizontalAlignment', 'left');
     dragField = uicontrol(panel, 'Style', 'edit', 'Position', [xField 142 100 24], 'String', '0');
 
@@ -108,6 +113,8 @@ function catching_arm_gui()
     function onRun(~, ~)
         try
             p = struct();
+            methods = {'new', 'baseline'};
+            p.method = methods{get(methodPopup, 'Value')};
             p.playbackSpeed = str2double(get(speedField, 'String'));
 
             readyDeg = zeros(1, 6);
