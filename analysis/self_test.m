@@ -102,4 +102,10 @@ function nFail = self_test()
     mNew = fit_ball_model(tObs(1:5), Yn, g, 'ballistic');
     errB = norm(ball_model_position(mNew, tC, g) - pC) + norm(ball_model_position(mOld, tC, g) - pC);
     check('fit_ball_model(ballistic) == predict_intercept', errB < 1e-9, sprintf('difference %.1e m', errB));
+
+    % --- A1: ground truth at an arbitrary time ---------------------------
+    tS = (0:0.02:1.4)';
+    [~, PS] = ball_dynamics(p0, v0, g, tS, kTrue);
+    errT = max(vecnorm(true_position_at(tS, PS, tq) - interp1(tRef, Pref, tq), 2, 2));
+    check('true_position_at vs 1 ms RK4', errT < 1e-4, sprintf('max error %.2f um', 1e6*errT));
 end
