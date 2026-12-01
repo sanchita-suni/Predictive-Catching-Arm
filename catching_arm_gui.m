@@ -18,6 +18,8 @@ function catching_arm_gui()
 %   MATLAB installation (desktop or Online), no App Designer version or
 %   extra toolbox required.
 
+    addpath(fullfile(fileparts(mfilename('fullpath')), 'src'));
+
     panelH = 800; % extra headroom vs. before, so the top control clears the panel's own title
     fig = figure('Name', 'UR5e Catching Arm — Interactive Simulation', ...
                  'NumberTitle', 'off', 'Color', 'w', ...

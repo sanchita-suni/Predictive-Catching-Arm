@@ -1,6 +1,6 @@
 %% RUN_ALL — verification and results driver
 % Runs the whole deliverable end to end and writes everything to
-% run_all_log.txt in this folder, plus PNG/FIG copies of every figure.
+% run_all_log.txt in this folder, plus a PNG of every figure in figures/.
 %
 % Stage 0 lints every .m file with MATLAB's own code analyser, so a
 % syntax error is reported by name and line instead of just aborting.
@@ -12,6 +12,8 @@ clear; clc; close all;
 here = fileparts(mfilename('fullpath'));
 if isempty(here), here = pwd; end
 cd(here);
+addpath(fullfile(here, 'src'), fullfile(here, 'analysis'));
+figDir = project_root('figures');
 
 logFile = fullfile(here, 'run_all_log.txt');
 if exist(logFile, 'file'), delete(logFile); end
@@ -27,11 +29,11 @@ fprintf('================================================================\n\n');
 
 %% Stage 0 — static code analysis on every file
 fprintf('--- STAGE 0: code analysis ---\n');
-files = dir(fullfile(here, '*.m'));
+files = [dir(fullfile(here, '*.m')); dir(fullfile(here, 'src', '*.m')); dir(fullfile(here, 'analysis', '*.m'))];
 nErr = 0;
 for i = 1:numel(files)
     if strcmp(files(i).name, 'run_all.m'), continue; end
-    msgs = checkcode(fullfile(here, files(i).name), '-id');
+    msgs = checkcode(fullfile(files(i).folder, files(i).name), '-id');
     hard = {};
     for k = 1:numel(msgs)
         % Keep real errors; ignore pure style suggestions.
@@ -58,7 +60,7 @@ fprintf('\nStage 0 result: %d hard problem(s) found.\n\n', nErr);
 fprintf('--- STAGE 1: monte_carlo_accuracy ---\n');
 try
     mcResults = monte_carlo_accuracy(3000, true); %#ok<NASGU>
-    saveFig('fig_prediction_accuracy', here);
+    saveFig('fig_prediction_accuracy', figDir);
     fprintf('STAGE 1 PASSED\n\n');
 catch ME
     reportError('STAGE 1', ME);
@@ -68,7 +70,7 @@ end
 fprintf('--- STAGE 2: evaluate_catch_rate ---\n');
 try
     crResults = evaluate_catch_rate(60, true); %#ok<NASGU>
-    saveFig('fig_catch_rate', here);
+    saveFig('fig_catch_rate', figDir);
     fprintf('STAGE 2 PASSED\n\n');
 catch ME
     reportError('STAGE 2', ME);
@@ -110,7 +112,7 @@ for dragK = [0, 0.0194]
         for k = 1:numel(lines)
             fprintf('    %s\n', lines{k});
         end
-        saveFig(sprintf('fig_run_drag%d', dragK > 0), here);
+        saveFig(sprintf('fig_run_drag%d', dragK > 0), figDir);
         fprintf('  STAGE 3 (%s) PASSED\n', label);
     catch ME
         reportError(sprintf('STAGE 3 (%s)', label), ME);
@@ -127,8 +129,7 @@ function saveFig(name, folder)
     f = gcf;
     try
         saveas(f, fullfile(folder, [name '.png']));
-        savefig(f, fullfile(folder, [name '.fig']));
-        fprintf('  (figure saved: %s.png)\n', name);
+        fprintf('  (figure saved: figures/%s.png)\n', name);
     catch
         fprintf('  (could not save figure %s)\n', name);
     end

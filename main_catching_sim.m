@@ -37,6 +37,7 @@
 % Requires: Robotics System Toolbox (R2020b or later recommended)
 
 clear; clc; close all;
+addpath(fullfile(fileparts(mfilename('fullpath')), 'src'));
 rng(1); % reproducible noise
 
 %% 1. Load UR5e robot model
