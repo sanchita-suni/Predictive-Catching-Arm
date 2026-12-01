@@ -1,0 +1,597 @@
+{
+  "generated": "2026-12-01T13:33:59",
+  "matlab": "26.2.0.3433840 (R2026b) Update 1",
+  "note": "Simulation results. Catch = every planned move finishes within the UR5e joint limits AND the final aim is within the catch radius of the ball's true position. Original method scored at its plane crossing; new method at its chosen catch time.",
+  "fixedProblem": {
+    "robot": "UR5e",
+    "catchRadius_mm": 130,
+    "noise_mm": 6,
+    "initialSamples": 5,
+    "accelLimit": "4x velocity limit (estimate)",
+    "throwsPerCondition": 60
+  },
+  "newMethodParameters": {
+    "reachMargin_m": 0.8,
+    "minHeight_m": 0.15,
+    "minForward_m": 0.15,
+    "candidateSpacing_s": 0.02,
+    "maxCandidates": 25,
+    "slackMargin_s": 0.05,
+    "correctionFraction": 0.3,
+    "correctionFractionOriginal": 0.8,
+    "dragPriorMean_per_m": 0.0194,
+    "dragPriorStd_per_m": 0.01,
+    "ikResidualTol_m": 0.005,
+    "limitCheckSamples": 200
+  },
+  "catchRate": {
+    "seed2": {
+      "seed": 2,
+      "conditions": [
+        "No drag, no corr.",
+        "No drag, corrected",
+        "Drag, no corr.",
+        "Drag, corrected"
+      ],
+      "byCondition": [
+        {
+          "condition": "No drag, no corr.",
+          "original": {
+            "catchRate_pct": 1.6666666666666667,
+            "contactRate_pct": 36.666666666666664,
+            "medianAimError_mm": 194.36632785467057,
+            "caught": 1,
+            "missUnreachable": 13,
+            "missIK": 0,
+            "missTooSlow": 37,
+            "missAim": 9
+          },
+          "new": {
+            "catchRate_pct": 26.666666666666668,
+            "contactRate_pct": 41.666666666666671,
+            "medianAimError_mm": 163.78807059124298,
+            "caught": 16,
+            "missUnreachable": 0,
+            "missIK": 0,
+            "missTooSlow": 0,
+            "missAim": 44
+          }
+        },
+        {
+          "condition": "No drag, corrected",
+          "original": {
+            "catchRate_pct": 0,
+            "contactRate_pct": 48.333333333333336,
+            "medianAimError_mm": 5.212234022069393,
+            "caught": 0,
+            "missUnreachable": 22,
+            "missIK": 0,
+            "missTooSlow": 38,
+            "missAim": 0
+          },
+          "new": {
+            "catchRate_pct": 100,
+            "contactRate_pct": 100,
+            "medianAimError_mm": 42.505494516397391,
+            "caught": 60,
+            "missUnreachable": 0,
+            "missIK": 0,
+            "missTooSlow": 0,
+            "missAim": 0
+          }
+        },
+        {
+          "condition": "Drag, no corr.",
+          "original": {
+            "catchRate_pct": 5,
+            "contactRate_pct": 28.333333333333332,
+            "medianAimError_mm": 228.21173281976144,
+            "caught": 3,
+            "missUnreachable": 16,
+            "missIK": 0,
+            "missTooSlow": 37,
+            "missAim": 4
+          },
+          "new": {
+            "catchRate_pct": 45,
+            "contactRate_pct": 60,
+            "medianAimError_mm": 144.87417893608932,
+            "caught": 27,
+            "missUnreachable": 1,
+            "missIK": 0,
+            "missTooSlow": 0,
+            "missAim": 32
+          }
+        },
+        {
+          "condition": "Drag, corrected",
+          "original": {
+            "catchRate_pct": 0,
+            "contactRate_pct": 35,
+            "medianAimError_mm": 49.940174646838784,
+            "caught": 0,
+            "missUnreachable": 18,
+            "missIK": 0,
+            "missTooSlow": 42,
+            "missAim": 0
+          },
+          "new": {
+            "catchRate_pct": 96.666666666666671,
+            "contactRate_pct": 96.666666666666671,
+            "medianAimError_mm": 16.352488020927773,
+            "caught": 58,
+            "missUnreachable": 2,
+            "missIK": 0,
+            "missTooSlow": 0,
+            "missAim": 0
+          }
+        }
+      ]
+    },
+    "seed7": {
+      "seed": 7,
+      "conditions": [
+        "No drag, no corr.",
+        "No drag, corrected",
+        "Drag, no corr.",
+        "Drag, corrected"
+      ],
+      "byCondition": [
+        {
+          "condition": "No drag, no corr.",
+          "original": {
+            "catchRate_pct": 8.3333333333333321,
+            "contactRate_pct": 40,
+            "medianAimError_mm": 150.32135894154581,
+            "caught": 5,
+            "missUnreachable": 21,
+            "missIK": 0,
+            "missTooSlow": 29,
+            "missAim": 5
+          },
+          "new": {
+            "catchRate_pct": 35,
+            "contactRate_pct": 56.666666666666664,
+            "medianAimError_mm": 159.13250193368634,
+            "caught": 21,
+            "missUnreachable": 1,
+            "missIK": 0,
+            "missTooSlow": 0,
+            "missAim": 38
+          }
+        },
+        {
+          "condition": "No drag, corrected",
+          "original": {
+            "catchRate_pct": 0,
+            "contactRate_pct": 36.666666666666664,
+            "medianAimError_mm": 5.1121183903616787,
+            "caught": 0,
+            "missUnreachable": 23,
+            "missIK": 0,
+            "missTooSlow": 37,
+            "missAim": 0
+          },
+          "new": {
+            "catchRate_pct": 95,
+            "contactRate_pct": 95,
+            "medianAimError_mm": 44.327011588143542,
+            "caught": 57,
+            "missUnreachable": 3,
+            "missIK": 0,
+            "missTooSlow": 0,
+            "missAim": 0
+          }
+        },
+        {
+          "condition": "Drag, no corr.",
+          "original": {
+            "catchRate_pct": 3.3333333333333335,
+            "contactRate_pct": 21.666666666666668,
+            "medianAimError_mm": 251.88878795199261,
+            "caught": 2,
+            "missUnreachable": 19,
+            "missIK": 0,
+            "missTooSlow": 35,
+            "missAim": 4
+          },
+          "new": {
+            "catchRate_pct": 30,
+            "contactRate_pct": 56.666666666666664,
+            "medianAimError_mm": 154.24893522784811,
+            "caught": 18,
+            "missUnreachable": 2,
+            "missIK": 0,
+            "missTooSlow": 0,
+            "missAim": 40
+          }
+        },
+        {
+          "condition": "Drag, corrected",
+          "original": {
+            "catchRate_pct": 0,
+            "contactRate_pct": 40,
+            "medianAimError_mm": 50.342844578274459,
+            "caught": 0,
+            "missUnreachable": 11,
+            "missIK": 0,
+            "missTooSlow": 49,
+            "missAim": 0
+          },
+          "new": {
+            "catchRate_pct": 100,
+            "contactRate_pct": 100,
+            "medianAimError_mm": 16.149272084740144,
+            "caught": 60,
+            "missUnreachable": 0,
+            "missIK": 0,
+            "missTooSlow": 0,
+            "missAim": 0
+          }
+        }
+      ]
+    }
+  },
+  "ablation": {
+    "conditions": [
+      "No drag, no corr.",
+      "No drag, corrected",
+      "Drag, no corr.",
+      "Drag, corrected"
+    ],
+    "cumulative": [
+      {
+        "variant": "Original, paired noise",
+        "catchRate_pct": [
+          1.6666666666666667,
+          0,
+          5,
+          0
+        ],
+        "missTooSlow": [
+          36,
+          38,
+          37,
+          42
+        ],
+        "missAim": [
+          10,
+          0,
+          4,
+          0
+        ],
+        "missUnreachable": [
+          13,
+          22,
+          16,
+          18
+        ]
+      },
+      {
+        "variant": "+ time-optimal intercept",
+        "catchRate_pct": [
+          46.666666666666664,
+          1.6666666666666667,
+          30,
+          8.3333333333333321
+        ],
+        "missTooSlow": [
+          0,
+          59,
+          0,
+          52
+        ],
+        "missAim": [
+          31,
+          0,
+          42,
+          0
+        ],
+        "missUnreachable": [
+          1,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "variant": "+ state-continuous replanning",
+        "catchRate_pct": [
+          46.666666666666664,
+          6.666666666666667,
+          30,
+          6.666666666666667
+        ],
+        "missTooSlow": [
+          0,
+          56,
+          0,
+          53
+        ],
+        "missAim": [
+          31,
+          0,
+          42,
+          0
+        ],
+        "missUnreachable": [
+          1,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "variant": "+ drag-aware fit",
+        "catchRate_pct": [
+          26.666666666666668,
+          3.3333333333333335,
+          45,
+          13.333333333333334
+        ],
+        "missTooSlow": [
+          0,
+          58,
+          0,
+          50
+        ],
+        "missAim": [
+          44,
+          0,
+          32,
+          0
+        ],
+        "missUnreachable": [
+          0,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "variant": "+ correction at 30%",
+        "catchRate_pct": [
+          26.666666666666668,
+          100,
+          45,
+          96.666666666666671
+        ],
+        "missTooSlow": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "missAim": [
+          44,
+          0,
+          32,
+          0
+        ],
+        "missUnreachable": [
+          0,
+          0,
+          1,
+          2
+        ]
+      }
+    ],
+    "leaveOneOut": [
+      {
+        "variant": "+ correction at 30%",
+        "catchRate_pct": [
+          26.666666666666668,
+          100,
+          45,
+          96.666666666666671
+        ],
+        "missTooSlow": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "missAim": [
+          44,
+          0,
+          32,
+          0
+        ],
+        "missUnreachable": [
+          0,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "variant": "New, fixed catch plane instead",
+        "catchRate_pct": [
+          3.3333333333333335,
+          3.3333333333333335,
+          3.3333333333333335,
+          0
+        ],
+        "missTooSlow": [
+          47,
+          43,
+          45,
+          42
+        ],
+        "missAim": [
+          2,
+          0,
+          3,
+          0
+        ],
+        "missUnreachable": [
+          9,
+          15,
+          10,
+          18
+        ]
+      },
+      {
+        "variant": "New, rest-to-rest replanning",
+        "catchRate_pct": [
+          26.666666666666668,
+          0,
+          45,
+          1.6666666666666667
+        ],
+        "missTooSlow": [
+          0,
+          60,
+          0,
+          57
+        ],
+        "missAim": [
+          44,
+          0,
+          32,
+          0
+        ],
+        "missUnreachable": [
+          0,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "variant": "New, drag-free fit",
+        "catchRate_pct": [
+          46.666666666666664,
+          100,
+          30,
+          93.333333333333329
+        ],
+        "missTooSlow": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "missAim": [
+          31,
+          0,
+          42,
+          0
+        ],
+        "missUnreachable": [
+          1,
+          0,
+          0,
+          3
+        ]
+      },
+      {
+        "variant": "New, correction at 80% (original)",
+        "catchRate_pct": [
+          26.666666666666668,
+          3.3333333333333335,
+          45,
+          13.333333333333334
+        ],
+        "missTooSlow": [
+          0,
+          58,
+          0,
+          50
+        ],
+        "missAim": [
+          44,
+          0,
+          32,
+          0
+        ],
+        "missUnreachable": [
+          0,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "variant": "Original + correction at 30% only",
+        "catchRate_pct": [
+          1.6666666666666667,
+          1.6666666666666667,
+          5,
+          0
+        ],
+        "missTooSlow": [
+          37,
+          38,
+          37,
+          42
+        ],
+        "missAim": [
+          9,
+          0,
+          4,
+          0
+        ],
+        "missUnreachable": [
+          13,
+          21,
+          16,
+          18
+        ]
+      }
+    ]
+  },
+  "predictionErrorMedian_mm": {
+    "NoDrag": {
+      "dragK_per_m": 0,
+      "trials": 3000,
+      "firstLook_dragFree": 203.36359746226128,
+      "firstLook_dragAware": 263.22035020099588,
+      "corrected_dragFree": 4.96415154042721,
+      "corrected_dragAware": 7.7946014076479981,
+      "fittedK_firstLook_median": 0.019371635290435174,
+      "fittedK_corrected_median": 0.0025512547543725186
+    },
+    "WithAirDrag": {
+      "dragK_per_m": 0.0194,
+      "trials": 3000,
+      "firstLook_dragFree": 270.38499988856012,
+      "firstLook_dragAware": 212.31968060263407,
+      "corrected_dragFree": 47.829035585278127,
+      "corrected_dragAware": 7.6933236877502891,
+      "fittedK_firstLook_median": 0.019401648977952643,
+      "fittedK_corrected_median": 0.019463301127775487
+    }
+  },
+  "predictionErrorNote": "Plane-crossing error at x = 0.4 m on the nominal throw, correction at 80% of the flight (as in the original study).",
+  "correctionTimingValidation": {
+    "seed": 101,
+    "corrFrac": [
+      0.2,
+      0.30000000000000004,
+      0.4,
+      0.5,
+      0.60000000000000009,
+      0.70000000000000007,
+      0.8
+    ],
+    "noDragCorrected_pct": [
+      100,
+      100,
+      100,
+      83.333333333333343,
+      63.333333333333329,
+      28.333333333333332,
+      3.3333333333333335
+    ],
+    "dragCorrected_pct": [
+      100,
+      100,
+      98.333333333333329,
+      95,
+      75,
+      33.333333333333329,
+      10
+    ]
+  }
+}

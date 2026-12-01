@@ -167,5 +167,5 @@ xlabel('Correction time (fraction of available flight)');
 ylabel('Catch rate (%)'); grid on; ylim([0 100]);
 title('One correction (line) vs two corrections (markers)');
 legend({'single correction','two corrections'},'Location','best');
-saveas(gcf,'fig_correction_schedule.png');
+saveas(gcf, fullfile(project_root('figures'), 'fig_correction_schedule.png'));
 fprintf('\nFigure saved: fig_correction_schedule.png\n');

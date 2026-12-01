@@ -178,7 +178,7 @@ ylabel('Catch rate (%)');
 title('When should the correction fire?');
 legend({'chase first estimate','hold nominal aim','control'}, 'Location','best');
 grid on; ylim([0 100]);
-saveas(gcf, 'fig_correction_timing.png');
+saveas(gcf, fullfile(project_root('figures'), 'fig_correction_timing.png'));
 fprintf('\nFigure saved: fig_correction_timing.png\n');
 
 function p = prctile90(x)
