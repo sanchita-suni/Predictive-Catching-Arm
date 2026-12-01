@@ -210,11 +210,13 @@ function plot_results(results, catchRadius)
     ylabel('Median catch-point error (mm)');
     title('Prediction error before and after correction');
     legend({'First look, drag-free fit', 'Corrected, drag-free fit', ...
-            'First look, drag-aware fit', 'Corrected, drag-aware fit'}, 'Location', 'northwest');
+            'First look, drag-aware fit', 'Corrected, drag-aware fit'}, ...
+           'Location', 'northoutside', 'NumColumns', 2);
     grid on;
+    ylim([0 1.12 * max(med(:))]);
 
     yline(1000 * catchRadius, '--r', sprintf('catch radius %.0f mm', 1000*catchRadius), ...
-          'LineWidth', 1.2, 'LabelHorizontalAlignment', 'left');
+          'LineWidth', 1.2, 'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
 
     for c = 1:size(med, 1)
         for j = 1:4
@@ -237,7 +239,9 @@ function plot_results(results, catchRadius)
         plot(xi, f, '--', 'LineWidth', 2, 'Color', colors(c, :));
         names{end+1} = [results(c).name ', drag-aware fit']; %#ok<AGROW>
     end
-    xline(1000 * catchRadius, '--r', 'catch radius', 'LineWidth', 1.2, 'HandleVisibility', 'off');
+    xline(1000 * catchRadius, '--r', 'catch radius', 'LineWidth', 1.2, 'HandleVisibility', 'off', ...
+          'LabelHorizontalAlignment', 'left', 'LabelVerticalAlignment', 'middle');
+    xlim([0 1000 * catchRadius * 1.1]);
     xlabel('Error after correction (mm)');
     ylabel('Relative frequency');
     title('Where the corrected estimate actually lands');

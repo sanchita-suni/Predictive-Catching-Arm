@@ -1,31 +1,73 @@
 ================================================================
  PREDICTIVE CATCHING ARM — full verification run
- 2026-11-04 20:15:30
+ 2026-12-01 13:20:38
  MATLAB 26.2.0.3433840 (R2026b) Update 1
- Folder: C:\Users\Sanchita Sunil\Documents\Sem 5\Robotics\catching_arm_matlab
 ================================================================
 
 --- STAGE 0: code analysis ---
-  OK    ball_dynamics.m  (0 style note(s))
   OK    catching_arm_gui.m  (0 style note(s))
-  OK    dh_transform.m  (0 style note(s))
-  OK    evaluate_catch_rate.m  (1 style note(s))
-  OK    forward_kinematics_dh.m  (0 style note(s))
-  OK    generate_ball_trajectory.m  (0 style note(s))
-  OK    main_catching_sim.m  (1 style note(s))
-  OK    monte_carlo_accuracy.m  (0 style note(s))
-  OK    plan_joint_motion.m  (0 style note(s))
-  OK    predict_intercept.m  (0 style note(s))
-  OK    quintic_eval.m  (0 style note(s))
-  OK    run_catch_simulation.m  (2 style note(s))
-  OK    true_plane_crossing.m  (0 style note(s))
-  OK    ur5e_dh_parameters.m  (0 style note(s))
-  OK    ur5e_joint_limits.m  (0 style note(s))
-  OK    ur5e_workspace.m  (0 style note(s))
+  OK    export_animation.m  (0 style note(s))
+  OK    main_catching_sim.m  (0 style note(s))
+  OK    run_all.m  (0 style note(s))
+  OK    startup.m  (0 style note(s))
+  OK    src\ball_dynamics.m  (0 style note(s))
+  OK    src\ball_model_position.m  (0 style note(s))
+  OK    src\catch_scene_init.m  (0 style note(s))
+  OK    src\catch_scene_update.m  (0 style note(s))
+  OK    src\catch_settings.m  (0 style note(s))
+  OK    src\contact_check.m  (0 style note(s))
+  OK    src\dh_transform.m  (0 style note(s))
+  OK    src\fit_ball_model.m  (0 style note(s))
+  OK    src\fit_drag_model.m  (0 style note(s))
+  OK    src\forward_kinematics_dh.m  (0 style note(s))
+  OK    src\generate_ball_trajectory.m  (0 style note(s))
+  OK    src\ik_reached.m  (0 style note(s))
+  OK    src\in_catch_region.m  (0 style note(s))
+  OK    src\joint_traj_eval.m  (0 style note(s))
+  OK    src\load_catch_robot.m  (0 style note(s))
+  OK    src\plan_joint_motion.m  (0 style note(s))
+  OK    src\plan_joint_motion_state.m  (0 style note(s))
+  OK    src\predict_intercept.m  (0 style note(s))
+  OK    src\predict_intercept_drag.m  (0 style note(s))
+  OK    src\prepare_catch_run.m  (0 style note(s))
+  OK    src\project_root.m  (0 style note(s))
+  OK    src\quintic_coeffs.m  (0 style note(s))
+  OK    src\quintic_eval.m  (0 style note(s))
+  OK    src\quintic_eval_state.m  (0 style note(s))
+  OK    src\run_catch_simulation.m  (0 style note(s))
+  OK    src\select_intercept.m  (0 style note(s))
+  OK    src\simulate_catch.m  (0 style note(s))
+  OK    src\true_plane_crossing.m  (0 style note(s))
+  OK    src\true_position_at.m  (0 style note(s))
+  OK    src\ur5e_dh_parameters.m  (0 style note(s))
+  OK    src\ur5e_joint_limits.m  (0 style note(s))
+  OK    src\ur5e_workspace.m  (0 style note(s))
+  OK    src\use_light_theme.m  (0 style note(s))
+  OK    analysis\diagnose_feasibility.m  (0 style note(s))
+  OK    analysis\evaluate_catch_rate.m  (0 style note(s))
+  OK    analysis\monte_carlo_accuracy.m  (0 style note(s))
+  OK    analysis\run_sweep.m  (0 style note(s))
+  OK    analysis\self_test.m  (0 style note(s))
+  OK    analysis\sweep_correction_timing.m  (0 style note(s))
+  OK    analysis\sweep_final.m  (1 style note(s))
+  OK    analysis\tune_correction_timing.m  (0 style note(s))
+  OK    analysis\write_results_json.m  (0 style note(s))
 
 Stage 0 result: 0 hard problem(s) found.
 
---- STAGE 1: monte_carlo_accuracy ---
+--- STAGE 1: self-tests ---
+  PASS  quintic_coeffs(rest) == quintic_eval  (max diff 7.1e-15 rad)
+  PASS  quintic_coeffs boundary conditions  (max error 1.3e-10)
+  PASS  plan_joint_motion_state(rest) ~ closed form  (0.7490 s vs 0.7487 s)
+  PASS  state planner output within limits  (Treq 0.653 s, peak |v|/vLim 0.952, |a|/aLim 1.000)
+  PASS  trajectory continuous at the correction  (max jump in q/qd 3.7e-09)
+  PASS  ball_model_position(drag) vs 1 ms RK4  (max error 0.00 um)
+  PASS  fit_drag_model recovers k (clean data, k = 0.030)  (k = 0.0284, position error at t=1 s 2.05 mm, 767 evals)
+  PASS  fit_ball_model(ballistic) == predict_intercept  (difference 2.2e-16 m)
+  PASS  true_position_at vs 1 ms RK4  (max error 0.00 um)
+STAGE 1 PASSED
+
+--- STAGE 2: monte_carlo_accuracy ---
 
 === Monte Carlo prediction accuracy (3000 trials per condition) ===
 Throw: p0 = [3.0 0.4 1.4] m, v0 = [-2.50 -0.25 4.30] m/s
@@ -37,12 +79,20 @@ True crossing: t = 1.040 s at [0.400, 0.140, 0.567] m
                            median        p90  within radius
 First look (5 samples)     203 mm     422 mm         27.0 %
 After correction           5.0 mm    10.3 mm        100.0 %
+  drag-aware fit (same samples):
+First look (5 samples)     263 mm     610 mm         20.3 %
+After correction           7.8 mm    18.4 mm        100.0 %
+  fitted k: first look median 0.0194 (IQR 0.0192-0.0196), corrected median 0.0026 (IQR 0.0001-0.0050) 1/m
 
 --- With air drag (dragK = 0.0194 1/m) ---
 True crossing: t = 1.078 s at [0.400, 0.140, 0.303] m
                            median        p90  within radius
 First look (5 samples)     270 mm     530 mm         18.5 %
 After correction          47.8 mm    58.0 mm        100.0 %
+  drag-aware fit (same samples):
+First look (5 samples)     212 mm     444 mm         26.1 %
+After correction           7.7 mm    18.6 mm        100.0 %
+  fitted k: first look median 0.0194 (IQR 0.0192-0.0196), corrected median 0.0195 (IQR 0.0170-0.0218) 1/m
 
 Systematic shift in the true catch point caused by drag: 264 mm
 Note the asymmetry: the correction takes the no-drag case to a few mm, but with
@@ -51,58 +101,168 @@ noise — more samples cannot remove it, because the estimator is fitting the wr
 equation. It stays inside the catch radius only because the correction re-fits
 close to the catch, where the un-modelled drag has had less distance to act.
 
-  (figure saved: fig_prediction_accuracy.png)
-STAGE 1 PASSED
+Drag-aware fit: with 5 samples over 80 ms the data say almost nothing about k,
+so the first-look estimate of k is mostly the prior (0.0194 1/m, which is also the
+value the simulator uses; see the README limitations). After the correction the
+samples cover most of the flight and identify k from the data.
 
---- STAGE 2: evaluate_catch_rate ---
+  (figure saved: figures/fig_prediction_accuracy.png)
+STAGE 2 PASSED
+
+--- STAGE 3: evaluate_catch_rate, seed 2 ---
+
+=== End-to-end catch rate (60 randomised throws per condition, seed 2) ===
+Catch radius 130 mm | noise sigma 6 mm | 5 initial samples
 Loading UR5e model...
 
-=== End-to-end catch rate (60 randomised throws per condition) ===
-Catch radius 130 mm | noise sigma 6 mm | 5 initial samples
+Original method (fixed catch plane, rest-to-rest replanning, drag-free fit):
+  No drag, no corr.    catch rate   1.7 %  | median aim err  194.4 mm | misses: unreachable 13, IK 0, timing 37, aim 9 | contact  36.7 %
+  No drag, corrected   catch rate   0.0 %  | median aim err    5.2 mm | misses: unreachable 22, IK 0, timing 38, aim 0 | contact  48.3 %
+  Drag, no corr.       catch rate   5.0 %  | median aim err  228.2 mm | misses: unreachable 16, IK 0, timing 37, aim 4 | contact  28.3 %
+  Drag, corrected      catch rate   0.0 %  | median aim err   49.9 mm | misses: unreachable 18, IK 0, timing 42, aim 0 | contact  35.0 %
+  Jacobian condition number at the catch pose (caught trials, median per condition): 8.6 / NaN / 10.2 / NaN
 
-No drag, no corr.    catch rate   1.7 %  | median aim err  194.4 mm | misses: unreachable 13, IK 0, timing 37, aim 9
-No drag, corrected   catch rate   0.0 %  | median aim err    5.2 mm | misses: unreachable 22, IK 0, timing 38, aim 0
-Drag, no corr.       catch rate   5.0 %  | median aim err  228.2 mm | misses: unreachable 16, IK 0, timing 37, aim 4
-Drag, corrected      catch rate   0.0 %  | median aim err   49.9 mm | misses: unreachable 18, IK 0, timing 42, aim 0
 
-Failure codes: 1 = catch point outside reachable workspace; 2 = IK did not
+New method (time-optimal intercept, state-continuous replanning, drag-aware fit):
+  No drag, no corr.    catch rate  26.7 %  | median aim err  163.8 mm | misses: unreachable 0, IK 0, timing 0, aim 44 | contact  41.7 %
+  No drag, corrected   catch rate 100.0 %  | median aim err   42.5 mm | misses: unreachable 0, IK 0, timing 0, aim 0 | contact 100.0 %
+  Drag, no corr.       catch rate  45.0 %  | median aim err  144.9 mm | misses: unreachable 1, IK 0, timing 0, aim 32 | contact  60.0 %
+  Drag, corrected      catch rate  96.7 %  | median aim err   16.4 mm | misses: unreachable 2, IK 0, timing 0, aim 0 | contact  96.7 %
+  Jacobian condition number at the catch pose (caught trials, median per condition): 9.6 / 9.7 / 9.7 / 9.6
+
+Before vs after (catch rate):
+  condition              original        new
+  No drag, no corr.          1.7%      26.7%
+  No drag, corrected         0.0%     100.0%
+  Drag, no corr.             5.0%      45.0%
+  Drag, corrected            0.0%      96.7%
+
+Ablation: fixes added one at a time (cumulative, same throws, same noise):
+                                          No drag, no corr.   No drag, corrected       Drag, no corr.      Drag, corrected
+  Original, paired noise                  1.7% [13/ 0/36/10]    0.0% [22/ 0/38/ 0]    5.0% [16/ 0/37/ 4]    0.0% [18/ 0/42/ 0]
+  + time-optimal intercept               46.7% [ 1/ 0/ 0/31]    1.7% [ 0/ 0/59/ 0]   30.0% [ 0/ 0/ 0/42]    8.3% [ 3/ 0/52/ 0]
+  + state-continuous replanning          46.7% [ 1/ 0/ 0/31]    6.7% [ 0/ 0/56/ 0]   30.0% [ 0/ 0/ 0/42]    6.7% [ 3/ 0/53/ 0]
+  + drag-aware fit                       26.7% [ 0/ 0/ 0/44]    3.3% [ 0/ 0/58/ 0]   45.0% [ 1/ 0/ 0/32]   13.3% [ 2/ 0/50/ 0]
+  + correction at 30%                    26.7% [ 0/ 0/ 0/44]  100.0% [ 0/ 0/ 0/ 0]   45.0% [ 1/ 0/ 0/32]   96.7% [ 2/ 0/ 0/ 0]
+  [n/n/n/n] = misses: unreachable / IK / too slow / aim
+
+Leave-one-out: the new method with one fix reverted (same throws, same noise):
+                                          No drag, no corr.   No drag, corrected       Drag, no corr.      Drag, corrected
+  + correction at 30%                    26.7% [ 0/ 0/ 0/44]  100.0% [ 0/ 0/ 0/ 0]   45.0% [ 1/ 0/ 0/32]   96.7% [ 2/ 0/ 0/ 0]
+  New, fixed catch plane instead          3.3% [ 9/ 0/47/ 2]    3.3% [15/ 0/43/ 0]    3.3% [10/ 0/45/ 3]    0.0% [18/ 0/42/ 0]
+  New, rest-to-rest replanning           26.7% [ 0/ 0/ 0/44]    0.0% [ 0/ 0/60/ 0]   45.0% [ 1/ 0/ 0/32]    1.7% [ 2/ 0/57/ 0]
+  New, drag-free fit                     46.7% [ 1/ 0/ 0/31]  100.0% [ 0/ 0/ 0/ 0]   30.0% [ 0/ 0/ 0/42]   93.3% [ 3/ 0/ 1/ 0]
+  New, correction at 80% (original)      26.7% [ 0/ 0/ 0/44]    3.3% [ 0/ 0/58/ 0]   45.0% [ 1/ 0/ 0/32]   13.3% [ 2/ 0/50/ 0]
+  Original + correction at 30% only       1.7% [13/ 0/37/ 9]    1.7% [21/ 0/38/ 0]    5.0% [16/ 0/37/ 4]    0.0% [18/ 0/42/ 0]
+  [n/n/n/n] = misses: unreachable / IK / too slow / aim
+
+Failure codes: 1 = no catch point inside the reachable workspace; 2 = IK did not
 converge; 3 = move could not finish inside the time budget under joint limits;
 4 = arm arrived on time but aimed further than the catch radius from the ball.
 Codes 1-3 are motion-planning failures; code 4 is a prediction failure.
+"contact" = the ball passes within the catch radius of the tool on the executed
+arm trajectory (5 ms check). It is a physical cross-check of the decision-level score.
 
-  (figure saved: fig_catch_rate.png)
-STAGE 2 PASSED
+  (figure saved: figures/fig_catch_rate.png)
+STAGE 3 PASSED
 
---- STAGE 3: full pipeline animation ---
+--- STAGE 4: evaluate_catch_rate, seed 7 ---
+
+=== End-to-end catch rate (60 randomised throws per condition, seed 7) ===
+Catch radius 130 mm | noise sigma 6 mm | 5 initial samples
+Loading UR5e model...
+
+Original method (fixed catch plane, rest-to-rest replanning, drag-free fit):
+  No drag, no corr.    catch rate   8.3 %  | median aim err  150.3 mm | misses: unreachable 21, IK 0, timing 29, aim 5 | contact  40.0 %
+  No drag, corrected   catch rate   0.0 %  | median aim err    5.1 mm | misses: unreachable 23, IK 0, timing 37, aim 0 | contact  36.7 %
+  Drag, no corr.       catch rate   3.3 %  | median aim err  251.9 mm | misses: unreachable 19, IK 0, timing 35, aim 4 | contact  21.7 %
+  Drag, corrected      catch rate   0.0 %  | median aim err   50.3 mm | misses: unreachable 11, IK 0, timing 49, aim 0 | contact  40.0 %
+  Jacobian condition number at the catch pose (caught trials, median per condition): 9.8 / NaN / 8.4 / NaN
+
+
+New method (time-optimal intercept, state-continuous replanning, drag-aware fit):
+  No drag, no corr.    catch rate  35.0 %  | median aim err  159.1 mm | misses: unreachable 1, IK 0, timing 0, aim 38 | contact  56.7 %
+  No drag, corrected   catch rate  95.0 %  | median aim err   44.3 mm | misses: unreachable 3, IK 0, timing 0, aim 0 | contact  95.0 %
+  Drag, no corr.       catch rate  30.0 %  | median aim err  154.2 mm | misses: unreachable 2, IK 0, timing 0, aim 40 | contact  56.7 %
+  Drag, corrected      catch rate 100.0 %  | median aim err   16.1 mm | misses: unreachable 0, IK 0, timing 0, aim 0 | contact 100.0 %
+  Jacobian condition number at the catch pose (caught trials, median per condition): 9.7 / 9.7 / 9.7 / 9.6
+
+Before vs after (catch rate):
+  condition              original        new
+  No drag, no corr.          8.3%      35.0%
+  No drag, corrected         0.0%      95.0%
+  Drag, no corr.             3.3%      30.0%
+  Drag, corrected            0.0%     100.0%
+
+Failure codes: 1 = no catch point inside the reachable workspace; 2 = IK did not
+converge; 3 = move could not finish inside the time budget under joint limits;
+4 = arm arrived on time but aimed further than the catch radius from the ball.
+Codes 1-3 are motion-planning failures; code 4 is a prediction failure.
+"contact" = the ball passes within the catch radius of the tool on the executed
+arm trajectory (5 ms check). It is a physical cross-check of the decision-level score.
+
+STAGE 4 PASSED
+
+--- STAGE 5: tune_correction_timing, validation seed 101 ---
+
+=== Correction timing, new method, validation seed 101 (60 throws per condition) ===
+corrFrac         No drag, corrected          Drag, corrected
+0.2          100.0% [ 0/ 0/ 0/ 0]   100.0% [ 0/ 0/ 0/ 0]
+0.3          100.0% [ 0/ 0/ 0/ 0]   100.0% [ 0/ 0/ 0/ 0]
+0.4          100.0% [ 0/ 0/ 0/ 0]    98.3% [ 0/ 0/ 1/ 0]
+0.5           83.3% [ 0/ 0/10/ 0]    95.0% [ 0/ 0/ 3/ 0]
+0.6           63.3% [ 0/ 0/22/ 0]    75.0% [ 0/ 0/15/ 0]
+0.7           28.3% [ 0/ 0/43/ 0]    33.3% [ 0/ 0/40/ 0]
+0.8            3.3% [ 0/ 0/58/ 0]    10.0% [ 0/ 0/54/ 0]
+[n/n/n/n] = misses: unreachable / IK / too slow / aim
+Best mean catch rate on the validation throws: corrFrac = 0.3 (100.0%)
+
+Reach-margin sensitivity at corrFrac = 0.3 (reported only; 0.80 m is fixed):
+  reach 0.75 m:  48.3% /  38.3%
+  reach 0.80 m: 100.0% / 100.0%
+  reach 0.85 m: 100.0% / 100.0%
+
+STAGE 5 PASSED
+
+--- STAGE 6: full pipeline animation ---
 
   >>> drag OFF (dragK = 0.0000) <<<
-    Parameters used: playbackSpeed=8.00, p0=[3.00 0.40 1.40], v0=[-2.50 -0.25 4.30]
-      catchPlaneX=0.40, noiseStd=0.006, catchRadius=0.13, nObs=5, dragK=0.0000
+    Method: new (intercept timeOptimal, replan stateContinuous, predictor drag, correction at 30%)
+    Throw: p0=[3.00 0.40 1.40] m, v0=[-2.50 -0.25 4.30] m/s, drag k=0.0000 1/m
+    noise=0.006 m, catch radius=0.13 m, first look=5 samples
     DH-chain vs toolbox FK difference at start pose: 0.0 mm
-    Distance from shoulder to predicted catch point: 0.537 m (reach limit: 0.850 m)
-    Initial plan (from 5 samples): catch at 1.075s, [0.400 0.300 0.359] m
-    IK exit flag: 1 (success)
-    Jacobian at catch pose: manipulability 0.0678, condition number 7.1
-    Window available: 0.995s | min time needed: 1.276s | feasible: 0
-    Correction check at t=0.880s: shift = 265.0 mm, applied = 1
-    IK exit flag (segment 2): 1 (success)
-    Window available: 0.159s | min time needed: 0.464s | feasible: 0
-    True catch-plane crossing: 1.040s, [0.400 0.140 0.567] m
-    Final prediction error: 5.5 mm
-    Using PreservePlot=true animation (per-body transforms unavailable on this MATLAB version); only the robot redraws each frame, the rest of the scene is untouched.
-    RESULT: MISS — closest approach 150.1 mm
-  (figure saved: fig_run_drag0.png)
-  STAGE 3 (drag OFF) PASSED
+    First look (5 samples): 6 candidates, best catch at t=1.003 s, [0.490 0.241 0.740] m, slack +127 ms
+      segment 1: window 0.923 s, minimum move time 0.796 s, feasible 1
+    Correction at t=0.360 s (19 samples): target moved 113.2 mm, replan 1
+      re-search: new catch at t=1.009 s, [0.520 0.143 0.748] m, slack +84 ms
+      segment 2: window 0.649 s, minimum move time 0.565 s, feasible 1
+    Decision: CATCH (aim error 42.5 mm)
+    Final aim vs the ball's true position at the catch time: 42.5 mm
+    Contact check: ball within the catch radius at t=0.985 s
+    RESULT: CAUGHT at t=0.985 s
+  (figure saved: figures/fig_run_drag0.png)
+  STAGE 6 (drag OFF) PASSED
 
   >>> drag ON (dragK = 0.0194) <<<
+    Method: new (intercept timeOptimal, replan stateContinuous, predictor drag, correction at 30%)
+    Throw: p0=[3.00 0.40 1.40] m, v0=[-2.50 -0.25 4.30] m/s, drag k=0.0194 1/m
+    noise=0.006 m, catch radius=0.13 m, first look=5 samples
+    DH-chain vs toolbox FK difference at start pose: 0.0 mm
+    First look (5 samples): 6 candidates, best catch at t=1.022 s, [0.453 0.184 0.789] m, slack +150 ms
+      segment 1: window 0.942 s, minimum move time 0.792 s, feasible 1
+    Correction at t=0.380 s (20 samples): target moved 169.3 mm, replan 1
+      segment 2: window 0.642 s, minimum move time 0.608 s, feasible 1
+    Decision: CATCH (aim error 27.2 mm)
+    Final aim vs the ball's true position at the catch time: 27.2 mm
+    Contact check: ball within the catch radius at t=1.000 s
+    RESULT: CAUGHT at t=1.000 s
+  (figure saved: figures/fig_run_drag1.png)
+  STAGE 6 (drag ON) PASSED
 
-  *** STAGE 3 (drag ON) FAILED ***
-  identifier: MATLAB:hg:axes:BadAxesHandle
-  message   : Invalid axes handle
-    at run_catch_simulation (line 279)
-    at run_all (line 103)
-
+--- STAGE 7: results.json ---
+  written: results.json
+STAGE 7 PASSED
 
 ================================================================
- RUN COMPLETE — log written to run_all_log.txt
+ RUN COMPLETE in 13.4 min — 0 stage(s) failed — log: run_all_log.txt
 ================================================================

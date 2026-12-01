@@ -273,7 +273,7 @@ end
 
 % ------------------------------------------------------------------------
 function plot_catch_rate(results, conditions)
-    figure('Name', 'End-to-end catch rate', 'Color', 'w', 'Position', [100 100 1150 430]);
+    figure('Name', 'End-to-end catch rate', 'Color', 'w', 'Position', [100 100 1150 480]);
     nC = numel(conditions);
     mo = results.methods(1);
     mn = results.methods(results.iNew);
@@ -286,9 +286,9 @@ function plot_catch_rate(results, conditions)
     b(2).FaceColor = [0.15 0.45 0.30];
     set(gca, 'XTickLabel', {conditions.name}, 'XTickLabelRotation', 20);
     ylabel('Catch rate (%)');
-    ylim([0 105]);
+    ylim([0 112]);
     title(sprintf('Catch rate over %d randomised throws', results.nTrials));
-    legend({'Original method', 'New method'}, 'Location', 'northwest');
+    legend({'Original method', 'New method'}, 'Location', 'northoutside', 'Orientation', 'horizontal');
     grid on;
     for j = 1:2
         for c = 1:nC
@@ -310,13 +310,14 @@ function plot_catch_rate(results, conditions)
     bh = bar(xpos, breakdown, 'stacked', 'BarWidth', 0.9);
     cols = [0.15 0.45 0.30; 0.45 0.45 0.70; 0.60 0.60 0.60; 0.85 0.60 0.20; 0.80 0.30 0.25];
     for i = 1:numel(bh), bh(i).FaceColor = cols(i, :); end
-    set(gca, 'XTick', xpos, 'XTickLabel', labels, 'XTickLabelRotation', 0);
-    ylabel('Share of trials (%)');
+    set(gca, 'XTick', xpos, 'XTickLabel', labels, 'XTickLabelRotation', 0, 'FontSize', 8);
+    ylabel('Share of trials (%)', 'FontSize', 10);
     ylim([0 100]);
     xlim([0 3 * nC]);
+    shortNames = {'No drag', 'No drag + corr.', 'Drag', 'Drag + corr.'};
     for c = 1:nC            % condition names under each original/new pair
-        text(3*c - 1.5, -9, conditions(c).name, 'HorizontalAlignment', 'center', ...
-             'VerticalAlignment', 'top', 'FontSize', 8.5);
+        text(3*c - 1.5, -7, shortNames{c}, 'HorizontalAlignment', 'center', ...
+             'VerticalAlignment', 'top', 'FontSize', 8.5, 'FontWeight', 'bold');
     end
     title('Why the misses happened');
     legend({'Caught', 'Unreachable', 'IK failed', 'Too slow', 'Aim error'}, ...
