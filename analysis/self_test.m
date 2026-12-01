@@ -69,4 +69,37 @@ function nFail = self_test()
     jump = max([abs(qp - qm), abs(qdp - qdm), abs(qddp - qddm) * 1e-3]);
     check('trajectory continuous at the correction', jump < 1e-6, ...
           sprintf('max jump in q/qd %.1e', jump));
+
+    % --- C1: drag model evaluation matches the simulator ------------------
+    g  = [0 0 -9.81];
+    p0 = [3.0, 0.4, 1.4];  v0 = [-2.5, -0.25, 4.3];  kTrue = 0.0194;
+    tRef = (0:0.001:1.2)';
+    [~, Pref] = ball_dynamics(p0, v0, g, tRef, kTrue);
+    m.type = 'drag'; m.t0 = 0; m.p0 = p0; m.v0 = v0; m.k = kTrue;
+    tq = [0.137; 0.5; 0.981; 1.113];
+    Pm = ball_model_position(m, tq, g);
+    errMod = max(vecnorm(Pm - interp1(tRef, Pref, tq), 2, 2));
+    check('ball_model_position(drag) vs 1 ms RK4', errMod < 1e-4, sprintf('max error %.2f um', 1e6*errMod));
+
+    % --- C2: drag fit recovers k from clean data (k away from the prior) --
+    kTest = 0.03;
+    tObs = (0:0.02:0.86)';
+    [~, Pobs] = ball_dynamics(p0, v0, g, tObs, kTest);
+    mFit = fit_drag_model(tObs, Pobs, g);
+    tDense = (0:0.001:1.0)';                 % ball_dynamics steps at the grid spacing
+    [~, Ptrue] = ball_dynamics(p0, v0, g, tDense, kTest);
+    errPos = norm(ball_model_position(mFit, 1.0, g) - Ptrue(end, :));
+    % The prior (mean 0.0194, std 0.01) pulls the estimate slightly toward
+    % 0.0194, so expect k a little under 0.030 and a mm-level residual.
+    check('fit_drag_model recovers k (clean data, k = 0.030)', abs(mFit.k - kTest) < 0.003 && errPos < 0.005, ...
+          sprintf('k = %.4f, position error at t=1 s %.2f mm, %d evals', mFit.k, 1000*errPos, mFit.nEvals));
+
+    % --- C3: ballistic model matches the original predictor ---------------
+    rs = RandStream('mt19937ar', 'Seed', 5);
+    [~, Pn] = ball_dynamics(p0, v0, g, tObs(1:5), 0);
+    Yn = Pn + 0.006 * randn(rs, 5, 3);
+    [tC, pC, mOld] = predict_intercept(tObs(1:5), Yn, g, 0.4);
+    mNew = fit_ball_model(tObs(1:5), Yn, g, 'ballistic');
+    errB = norm(ball_model_position(mNew, tC, g) - pC) + norm(ball_model_position(mOld, tC, g) - pC);
+    check('fit_ball_model(ballistic) == predict_intercept', errB < 1e-9, sprintf('difference %.1e m', errB));
 end

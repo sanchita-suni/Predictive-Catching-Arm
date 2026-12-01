@@ -14,8 +14,11 @@ function results = monte_carlo_accuracy(nTrials, makePlot)
 %   makePlot - true/false, draw the summary figure (default true)
 %
 %   results - struct array, one entry per condition, with fields:
-%               .name, .dragK, .truePos, .firstErr, .corrErr
-%             (errors are nTrials x 1 vectors, in metres)
+%               .name, .dragK, .truePos, .firstErr, .corrErr,
+%               .firstErrDrag, .corrErrDrag, .kFirst, .kCorr
+%             (errors are nTrials x 1 vectors, in metres; the *Drag
+%             fields are the drag-aware fit on the SAME noisy samples,
+%             kFirst/kCorr the drag coefficients it estimated)
 %
 %   WHAT THIS ISOLATES
 %   This measures the PREDICTION stage only: "how good is the aim". It
@@ -36,6 +39,13 @@ function results = monte_carlo_accuracy(nTrials, makePlot)
 %   Comparing the two is the point: it separates "error from noise"
 %   (which the correction nearly eliminates) from "error from wrong
 %   physics" (which it only partly absorbs).
+%
+%   THE TWO ESTIMATORS
+%   Every trial is scored with both the original drag-free fit
+%   (predict_intercept.m) and the drag-aware fit (predict_intercept_drag.m),
+%   on exactly the same noisy observations, so the difference between the
+%   rows is the estimator and nothing else. The drag-free numbers are
+%   unchanged from the original study (same seed, same random draws).
 
     if nargin < 1 || isempty(nTrials), nTrials = 3000; end
     if nargin < 2 || isempty(makePlot), makePlot = true; end
@@ -66,7 +76,9 @@ function results = monte_carlo_accuracy(nTrials, makePlot)
             1000*noiseStd, nObs, 100*corrFrac);
     fprintf('Catch radius used for the "within radius" column: %.0f mm\n\n', 1000*catchRadius);
 
-    results = struct('name', {}, 'dragK', {}, 'truePos', {}, 'firstErr', {}, 'corrErr', {});
+    results = struct('name', {}, 'dragK', {}, 'truePos', {}, 'firstErr', {}, 'corrErr', {}, ...
+                     'firstErrDrag', {}, 'corrErrDrag', {}, 'kFirst', {}, 'kCorr', {});
+    dragOpts = struct('k0', dragTennis, 'sigmaK', 0.01, 'sigmaObs', noiseStd);
 
     for c = 1:numel(conditions)
         dragK = conditions(c).dragK;
@@ -81,6 +93,10 @@ function results = monte_carlo_accuracy(nTrials, makePlot)
 
         firstErr = zeros(nTrials, 1);
         corrErr  = zeros(nTrials, 1);
+        firstErrDrag = zeros(nTrials, 1);
+        corrErrDrag  = zeros(nTrials, 1);
+        kFirst = zeros(nTrials, 1);
+        kCorr  = zeros(nTrials, 1);
 
         for k = 1:nTrials
             % --- Initial look: first nObs samples, noisy ---
@@ -100,6 +116,14 @@ function results = monte_carlo_accuracy(nTrials, makePlot)
             posObs2 = posFull(1:idxCorr, :) + noiseStd * randn(idxCorr, 3);
             [~, posC2] = predict_intercept(tObs2, posObs2, g, catchPlaneX);
             corrErr(k) = norm(posC2 - posTrue);
+
+            % --- Same samples, drag-aware estimator (no extra random draws) ---
+            [~, posD1, mD1] = predict_intercept_drag(tObs, posObs, g, catchPlaneX, dragOpts);
+            [~, posD2, mD2] = predict_intercept_drag(tObs2, posObs2, g, catchPlaneX, dragOpts);
+            firstErrDrag(k) = norm(posD1 - posTrue);
+            corrErrDrag(k)  = norm(posD2 - posTrue);
+            kFirst(k) = mD1.k;
+            kCorr(k)  = mD2.k;
         end
 
         results(c).name     = conditions(c).name;
@@ -107,6 +131,10 @@ function results = monte_carlo_accuracy(nTrials, makePlot)
         results(c).truePos  = posTrue;
         results(c).firstErr = firstErr;
         results(c).corrErr  = corrErr;
+        results(c).firstErrDrag = firstErrDrag;
+        results(c).corrErrDrag  = corrErrDrag;
+        results(c).kFirst   = kFirst;
+        results(c).kCorr    = kCorr;
 
         fprintf('--- %s (dragK = %.4f 1/m) ---\n', conditions(c).name, dragK);
         fprintf('True crossing: t = %.3f s at [%.3f, %.3f, %.3f] m\n', tTrue, posTrue);
@@ -115,6 +143,14 @@ function results = monte_carlo_accuracy(nTrials, makePlot)
                 1000*median(firstErr), 1000*prctile90(firstErr), 100*mean(firstErr < catchRadius));
         fprintf('%-22s %7.1f mm %7.1f mm %12.1f %%\n', 'After correction', ...
                 1000*median(corrErr), 1000*prctile90(corrErr), 100*mean(corrErr < catchRadius));
+        fprintf('  drag-aware fit (same samples):\n');
+        fprintf('%-22s %7.0f mm %7.0f mm %12.1f %%\n', 'First look (5 samples)', ...
+                1000*median(firstErrDrag), 1000*prctile90(firstErrDrag), 100*mean(firstErrDrag < catchRadius));
+        fprintf('%-22s %7.1f mm %7.1f mm %12.1f %%\n', 'After correction', ...
+                1000*median(corrErrDrag), 1000*prctile90(corrErrDrag), 100*mean(corrErrDrag < catchRadius));
+        fprintf('  fitted k: first look median %.4f (IQR %.4f-%.4f), corrected median %.4f (IQR %.4f-%.4f) 1/m\n', ...
+                median(kFirst), quantile_simple(kFirst, 0.25), quantile_simple(kFirst, 0.75), ...
+                median(kCorr),  quantile_simple(kCorr, 0.25),  quantile_simple(kCorr, 0.75));
         fprintf('\n');
     end
 
@@ -126,6 +162,10 @@ function results = monte_carlo_accuracy(nTrials, makePlot)
              'noise — more samples cannot remove it, because the estimator is fitting the wrong\n' ...
              'equation. It stays inside the catch radius only because the correction re-fits\n' ...
              'close to the catch, where the un-modelled drag has had less distance to act.\n\n']);
+    fprintf(['Drag-aware fit: with 5 samples over 80 ms the data say almost nothing about k,\n' ...
+             'so the first-look estimate of k is mostly the prior (%.4f 1/m, which is also the\n' ...
+             'value the simulator uses; see the README limitations). After the correction the\n' ...
+             'samples cover most of the flight and identify k from the data.\n\n'], dragTennis);
 
     if makePlot
         plot_results(results, catchRadius);
@@ -135,56 +175,73 @@ end
 % ------------------------------------------------------------------------
 function p = prctile90(x)
 %PRCTILE90 90th percentile without requiring the Statistics Toolbox.
+    p = quantile_simple(x, 0.90);
+end
+
+% ------------------------------------------------------------------------
+function p = quantile_simple(x, q)
+%QUANTILE_SIMPLE Empirical quantile (no Statistics Toolbox needed).
     x = sort(x(:));
     n = numel(x);
-    idx = max(1, min(n, ceil(0.90 * n)));
+    idx = max(1, min(n, ceil(q * n)));
     p = x(idx);
 end
 
 % ------------------------------------------------------------------------
 function plot_results(results, catchRadius)
     figure('Name', 'Prediction accuracy — Monte Carlo', 'Color', 'w', ...
-           'Position', [100 100 980 400]);
+           'Position', [100 100 1150 430]);
 
     % --- Left: median error, grouped bars -------------------------------
     subplot(1, 2, 1);
-    med = zeros(numel(results), 2);
+    med = zeros(numel(results), 4);
     for c = 1:numel(results)
         med(c, 1) = 1000 * median(results(c).firstErr);
         med(c, 2) = 1000 * median(results(c).corrErr);
+        med(c, 3) = 1000 * median(results(c).firstErrDrag);
+        med(c, 4) = 1000 * median(results(c).corrErrDrag);
     end
     b = bar(med, 'grouped');
     b(1).FaceColor = [0.85 0.65 0.20];
     b(2).FaceColor = [0.15 0.35 0.55];
+    b(3).FaceColor = [0.95 0.84 0.60];
+    b(4).FaceColor = [0.55 0.72 0.88];
     set(gca, 'XTickLabel', {results.name});
     ylabel('Median catch-point error (mm)');
     title('Prediction error before and after correction');
-    legend({'First look (5 samples)', 'After mid-flight correction'}, 'Location', 'northwest');
+    legend({'First look, drag-free fit', 'Corrected, drag-free fit', ...
+            'First look, drag-aware fit', 'Corrected, drag-aware fit'}, 'Location', 'northwest');
     grid on;
 
     yline(1000 * catchRadius, '--r', sprintf('catch radius %.0f mm', 1000*catchRadius), ...
           'LineWidth', 1.2, 'LabelHorizontalAlignment', 'left');
 
     for c = 1:size(med, 1)
-        text(c - 0.15, med(c,1), sprintf('%.0f', med(c,1)), ...
-             'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom');
-        text(c + 0.15, med(c,2), sprintf('%.1f', med(c,2)), ...
-             'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom');
+        for j = 1:4
+            if mod(j, 2) == 1, fmt = '%.0f'; else, fmt = '%.1f'; end
+            text(b(j).XEndPoints(c), med(c,j), sprintf(fmt, med(c,j)), 'FontSize', 8, ...
+                 'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom');
+        end
     end
 
     % --- Right: error distributions after correction --------------------
     subplot(1, 2, 2);
     hold on;
     colors = [0.15 0.35 0.55; 0.80 0.35 0.25];
+    names = {};
     for c = 1:numel(results)
         [f, xi] = simple_density(1000 * results(c).corrErr);
         plot(xi, f, 'LineWidth', 2, 'Color', colors(c, :));
+        names{end+1} = [results(c).name ', drag-free fit']; %#ok<AGROW>
+        [f, xi] = simple_density(1000 * results(c).corrErrDrag);
+        plot(xi, f, '--', 'LineWidth', 2, 'Color', colors(c, :));
+        names{end+1} = [results(c).name ', drag-aware fit']; %#ok<AGROW>
     end
-    xline(1000 * catchRadius, '--r', 'catch radius', 'LineWidth', 1.2);
+    xline(1000 * catchRadius, '--r', 'catch radius', 'LineWidth', 1.2, 'HandleVisibility', 'off');
     xlabel('Error after correction (mm)');
     ylabel('Relative frequency');
     title('Where the corrected estimate actually lands');
-    legend({results.name}, 'Location', 'northeast');
+    legend(names, 'Location', 'northeast');
     grid on;
     hold off;
 end
